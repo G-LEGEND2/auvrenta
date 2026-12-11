@@ -10,6 +10,11 @@ import AdminLogin from "./pages/AdminLogin.jsx";
 import AdminDashboard from "./pages/AdminDashboard.jsx";
 import AdminListingForm from "./pages/AdminListingForm.jsx";
 import AdminRoute from "./components/AdminRoute.jsx";
+import SelfViewingTerms from "./pages/SelfViewingTerms.jsx";
+import SelfViewingSchedule from "./pages/SelfViewingSchedule.jsx";
+import SelfViewingForm from "./pages/SelfViewingForm.jsx";
+import SelfViewingSuccess from "./pages/SelfViewingSuccess.jsx";
+import AdminViewings from "./pages/AdminViewings.jsx";
 
 export default function App() {
   return (
@@ -24,30 +29,15 @@ export default function App() {
           <Route path="/contact" element={<Contact />} />
 
           <Route path="/admin/login" element={<AdminLogin />} />
-          <Route
-            path="/admin"
-            element={
-              <AdminRoute>
-                <AdminDashboard />
-              </AdminRoute>
-            }
-          />
-          <Route
-            path="/admin/new"
-            element={
-              <AdminRoute>
-                <AdminListingForm />
-              </AdminRoute>
-            }
-          />
-          <Route
-            path="/admin/edit/:id"
-            element={
-              <AdminRoute>
-                <AdminListingForm />
-              </AdminRoute>
-            }
-          />
+          <Route path="/admin" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
+          <Route path="/admin/new" element={<AdminRoute><AdminListingForm /></AdminRoute>} />
+          <Route path="/admin/edit/:id" element={<AdminRoute><AdminListingForm /></AdminRoute>} />
+          <Route path="/admin/viewings" element={<AdminRoute><AdminViewings /></AdminRoute>} />
+
+          <Route path="/self-viewing/terms/:id" element={<SelfViewingTerms />} />
+          <Route path="/self-viewing/schedule/:id" element={<SelfViewingSchedule />} />
+          <Route path="/self-viewing/form/:id" element={<SelfViewingForm />} />
+          <Route path="/self-viewing/success/:ref" element={<SelfViewingSuccess />} />
         </Routes>
       </main>
       <Footer />

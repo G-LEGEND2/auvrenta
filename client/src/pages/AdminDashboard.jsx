@@ -87,12 +87,20 @@ export default function AdminDashboard() {
     <div className="max-w-6xl mx-auto px-4 py-8">
       <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
         <h1 className="text-3xl font-bold">Admin Dashboard</h1>
-        <Link
-          to="/admin/new"
-          className="bg-[#7a2530] text-white px-4 py-2 rounded hover:bg-[#5e1c25]"
-        >
-          + New Listing
-        </Link>
+        <div className="flex items-center gap-3">
+          <Link
+            to="/admin/viewings"
+            className="border-2 border-[#7a2530] text-[#7a2530] px-4 py-2 rounded hover:bg-gray-50 transition"
+          >
+            Viewings
+          </Link>
+          <Link
+            to="/admin/new"
+            className="bg-[#7a2530] text-white px-4 py-2 rounded hover:bg-[#5e1c25]"
+          >
+            + New Listing
+          </Link>
+        </div>
       </div>
 
       {loading ? (
