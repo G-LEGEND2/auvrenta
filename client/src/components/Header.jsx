@@ -32,6 +32,7 @@ export default function Header() {
           <Link to="/search" className="hover:text-[#7a2530]">Search</Link>
           <Link to="/about" className="hover:text-[#7a2530]">About</Link>
           <Link to="/contact" className="hover:text-[#7a2530]">Contact</Link>
+          <Link to="/career" className="hover:text-[#7a2530]">Career</Link>
           {admin && (
             <>
               <Link to="/admin" className="text-[#7a2530] font-medium">Dashboard</Link>
@@ -51,6 +52,7 @@ export default function Header() {
           <Link to="/search" onClick={() => setOpen(false)}>Search</Link>
           <Link to="/about" onClick={() => setOpen(false)}>About</Link>
           <Link to="/contact" onClick={() => setOpen(false)}>Contact</Link>
+          <Link to="/career" onClick={() => setOpen(false)}>Career</Link>
           {admin && (
             <>
               <Link to="/admin" onClick={() => setOpen(false)}>Dashboard</Link>

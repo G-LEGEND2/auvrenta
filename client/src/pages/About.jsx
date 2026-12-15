@@ -1,3 +1,60 @@
+const team = [
+  {
+    name: "James Anderson",
+    role: "Chief Operating Officer",
+    desc: "Supervises daily business operations",
+    img: "/coo.jpg",
+  },
+  {
+    name: "Olivia Bennett",
+    role: "General Manager",
+    desc: "Oversees staff and departments",
+    img: "/gm.jpg",
+  },
+  {
+    name: "Daniel Mitchell",
+    role: "Sales Manager",
+    desc: "Property sales and agents",
+    img: "/sales.jpg",
+  },
+  {
+    name: "Sophia Williams",
+    role: "Property Manager",
+    desc: "Buildings, tenants and maintenance",
+    img: "/property.jpg",
+  },
+  {
+    name: "Michael Thompson",
+    role: "Marketing Manager",
+    desc: "Advertising and promotions",
+    img: "/marketing.jpg",
+  },
+  {
+    name: "Charlotte Davis",
+    role: "Finance Manager",
+    desc: "Accounts, payments and budgets",
+    img: "/finance.jpg",
+  },
+  {
+    name: "William Parker",
+    role: "HR Manager",
+    desc: "Recruitment and staff welfare",
+    img: "/hr.jpg",
+  },
+  {
+    name: "Emily Carter",
+    role: "Legal Adviser",
+    desc: "Legal compliance and guidance",
+    img: "/legal.jpg",
+  },
+  {
+    name: "Robert Harrison",
+    role: "Customer Relations Manager",
+    desc: "Client relationships and complaints",
+    img: "/customer.jpg",
+  },
+];
+
 export default function About() {
   return (
     <div className="max-w-4xl mx-auto px-4 py-12">
@@ -47,6 +104,33 @@ export default function About() {
               accessible and stress-free for every client we serve.
             </p>
           </div>
+        </div>
+      </section>
+
+      {/* Meet Our Team */}
+      <section className="bg-white rounded-lg shadow p-6 md:p-8 mb-8">
+        <h2 className="text-2xl font-bold text-gray-900 mb-2 text-center">Meet Our Team</h2>
+        <p className="text-center text-gray-500 mb-8 text-sm">
+          The people working behind the scenes to make your property journey seamless.
+        </p>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+          {team.map((member) => (
+            <div
+              key={member.name}
+              className="border rounded-lg p-5 flex flex-col items-center text-center hover:shadow-lg transition"
+            >
+              <img
+                src={member.img}
+                alt={member.name}
+                className="w-28 h-28 object-cover rounded-full border-4 border-[#7a2530]/20 shadow mb-4"
+                onError={(e) => { e.target.style.display = "none"; }}
+              />
+              <h3 className="text-lg font-bold text-gray-900">{member.name}</h3>
+              <p className="text-[#7a2530] font-semibold text-sm mb-1">{member.role}</p>
+              <p className="text-gray-600 text-sm">{member.desc}</p>
+            </div>
+          ))}
         </div>
       </section>
 
