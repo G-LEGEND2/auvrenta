@@ -12,7 +12,7 @@ export default function SelfViewingTerms() {
   }, [id]);
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-8">
+    <div className="max-w-4xl mx-auto px-4 pt-28 pb-8">
       <div className="bg-white rounded-lg shadow p-6 md:p-10">
         <p className="text-[#7a2530] text-xs tracking-[0.25em] uppercase mb-2 font-semibold">
           Private Property Viewing

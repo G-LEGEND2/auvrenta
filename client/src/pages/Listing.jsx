@@ -29,7 +29,7 @@ export default function Listing() {
   const images = listing.images || [];
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-8">
+    <div className="max-w-6xl mx-auto px-4 pt-28 pb-8">
       
       {/* Image Gallery */}
       <div className="bg-white rounded-lg shadow overflow-hidden mb-6">

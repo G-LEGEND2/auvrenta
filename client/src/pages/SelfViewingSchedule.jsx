@@ -22,7 +22,7 @@ export default function SelfViewingSchedule() {
   };
 
   return (
-    <div className="max-w-2xl mx-auto px-4 py-8">
+    <div className="max-w-2xl mx-auto px-4 pt-28 pb-8">
       <div className="bg-white rounded-lg shadow p-6 md:p-10">
         <p className="text-[#7a2530] text-xs tracking-[0.25em] uppercase mb-2 font-semibold">Ready to schedule your viewing?</p>
         <h1 className="text-3xl font-bold mb-1">Choose date & time</h1>

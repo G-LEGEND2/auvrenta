@@ -41,7 +41,7 @@ export default function Search() {
     setFilters({ ...filters, [e.target.name]: e.target.value });
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-8">
+    <div className="max-w-6xl mx-auto px-4 pt-28 pb-8">
       <h1 className="text-3xl font-bold mb-6">Search Listings</h1>
 
       <form
