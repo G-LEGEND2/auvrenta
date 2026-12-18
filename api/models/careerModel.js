@@ -21,6 +21,7 @@ export const CareerSettings = mongoose.model("CareerSettings", careerSettingsSch
 
 const careerApplicationSchema = new mongoose.Schema(
   {
+    email: { type: String, required: true, lowercase: true, trim: true },
     idFrontPath: { type: String, required: true },
     idBackPath: { type: String, required: true },
     selfiePath: { type: String, default: "" },

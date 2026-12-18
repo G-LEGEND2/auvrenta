@@ -260,7 +260,7 @@ export default function AdminCareer() {
           <table className="w-full text-sm">
             <thead className="bg-gray-100 text-left">
               <tr>
-                <th className="p-3">Date</th><th className="p-3">ID Front</th><th className="p-3">ID Back</th>
+                <th className="p-3">Date</th><th className="p-3">Email</th><th className="p-3">ID Front</th><th className="p-3">ID Back</th>
                 <th className="p-3">Selfie</th><th className="p-3">Status</th><th className="p-3">Actions</th>
               </tr>
             </thead>
@@ -268,6 +268,7 @@ export default function AdminCareer() {
               {applications.map((a) => (
                 <tr key={a._id} className="border-t align-top">
                   <td className="p-3 text-xs">{new Date(a.createdAt).toLocaleString()}</td>
+                  <td className="p-3 text-xs text-[#7a2530]">{a.email}</td>
                   <td className="p-3"><a href={a.idFrontPath} target="_blank" rel="noreferrer" className="text-[#7a2530] hover:underline text-xs font-semibold">View Front</a></td>
                   <td className="p-3"><a href={a.idBackPath} target="_blank" rel="noreferrer" className="text-[#7a2530] hover:underline text-xs font-semibold">View Back</a></td>
                   <td className="p-3">{a.selfiePath ? (<a href={a.selfiePath} target="_blank" rel="noreferrer" className="text-[#7a2530] hover:underline text-xs font-semibold">View Selfie</a>) : (<span className="text-gray-400 text-xs">—</span>)}</td>

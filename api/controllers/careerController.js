@@ -1,6 +1,6 @@
 import { CareerSettings, CareerApplication, CareerWaitlist } from "../models/careerModel.js";
 import { errorHandler } from "../utils/error.js";
-import { sendCareerSubmissionNotice } from "../utils/sendCareerEmail.js";
+import { sendCareerSubmissionNotice, sendCareerApplicantConfirmation } from "../utils/sendCareerEmail.js";
 
 // PUBLIC
 export const getCareerSettings = async (req, res, next) => {
@@ -16,7 +16,7 @@ export const getCareerSettings = async (req, res, next) => {
   } catch (err) { next(err); }
 };
 
-// ADMIN
+// ADMIN — settings
 export const updateCareerSettings = async (req, res, next) => {
   try {
     const { isOpen, formUrl, requireSelfie } = req.body;
@@ -30,7 +30,7 @@ export const updateCareerSettings = async (req, res, next) => {
   } catch (err) { next(err); }
 };
 
-// ADMIN: writeup management
+// ADMIN — writeups
 export const addWriteup = async (req, res, next) => {
   try {
     const { topic, note } = req.body;
@@ -67,9 +67,13 @@ export const deleteWriteup = async (req, res, next) => {
   } catch (err) { next(err); }
 };
 
-// PUBLIC: submit ID
+// PUBLIC — apply
 export const createCareerApplication = async (req, res, next) => {
   try {
+    const { email } = req.body;
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+      return next(errorHandler(400, "Valid email address is required"));
+
     const settings = await CareerSettings.findOne();
     if (!settings || !settings.isOpen) return next(errorHandler(400, "Career applications are closed"));
     if (!req.files?.idFront?.[0] || !req.files?.idBack?.[0])
@@ -78,13 +82,21 @@ export const createCareerApplication = async (req, res, next) => {
       return next(errorHandler(400, "Selfie holding ID is required"));
 
     const app = await CareerApplication.create({
+      email: email.toLowerCase().trim(),
       idFrontPath: `/uploads/careers/${req.files.idFront[0].filename}`,
       idBackPath: `/uploads/careers/${req.files.idBack[0].filename}`,
       selfiePath: req.files?.selfie?.[0] ? `/uploads/careers/${req.files.selfie[0].filename}` : "",
     });
 
-    sendCareerSubmissionNotice(app).catch((e) => console.error("Career email error:", e.message));
-    res.status(201).json({ success: true, applicationId: app._id, message: "ID submitted successfully" });
+    // Fire & forget — do not block response on mail errors
+    sendCareerApplicantConfirmation(app.email).catch((e) =>
+      console.error("Applicant email error:", e.message)
+    );
+    sendCareerSubmissionNotice(app).catch((e) =>
+      console.error("Admin career email error:", e.message)
+    );
+
+    res.status(201).json({ success: true, applicationId: app._id, message: "Application submitted" });
   } catch (err) { next(err); }
 };
 

@@ -8,6 +8,7 @@ export default function Career() {
   const [waitEmail, setWaitEmail] = useState("");
   const [waitMsg, setWaitMsg] = useState("");
 
+  const [email, setEmail] = useState("");
   const [idFront, setIdFront] = useState(null);
   const [idBack, setIdBack] = useState(null);
   const [selfie, setSelfie] = useState(null);
@@ -38,11 +39,14 @@ export default function Career() {
   const submitIds = async (e) => {
     e.preventDefault();
     setUploadErr("");
+    if (!email.trim()) return setUploadErr("Please enter your email address.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setUploadErr("Please enter a valid email address.");
     if (!idFront || !idBack) return setUploadErr("Please upload both ID front and back.");
     if (settings.requireSelfie && !selfie) return setUploadErr("Please upload the photo holding your ID.");
 
     setUploading(true);
     const fd = new FormData();
+    fd.append("email", email.trim());
     fd.append("idFront", idFront);
     fd.append("idBack", idBack);
     if (selfie) fd.append("selfie", selfie);
@@ -70,9 +74,7 @@ export default function Career() {
           <p className="text-[#7a2530] text-xs tracking-[0.25em] uppercase mb-2 font-semibold">
             Careers at Auvrenta Property Group
           </p>
-          <h1 className="text-3xl md:text-4xl font-bold mb-6 text-gray-900">
-            Before You Apply
-          </h1>
+          <h1 className="text-3xl md:text-4xl font-bold mb-6 text-gray-900">Before You Apply</h1>
 
           <div className="space-y-6 mb-8">
             {settings.writeups.map((w) => (
@@ -122,9 +124,23 @@ export default function Career() {
         ) : (
           <>
             <p className="text-gray-600 mb-6">
-              To proceed with your application, please upload your government-issued ID. You will be redirected to the application form on the next step.
+              To proceed with your application, enter your email and upload your government-issued ID. You will be redirected to the application form on the next step.
             </p>
             <form onSubmit={submitIds} className="space-y-5">
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-2">Email address *</label>
+                <input
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  className="w-full border rounded px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#7a2530]"
+                />
+                <p className="text-xs text-gray-500 mt-1">
+                  We'll send you an automatic confirmation at this address.
+                </p>
+              </div>
               <div>
                 <label className="block text-sm font-semibold text-gray-700 mb-2">ID Front *</label>
                 <input type="file" accept="image/*" required onChange={(e) => setIdFront(e.target.files[0])} className="w-full text-sm text-gray-700 file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:bg-[#7a2530] file:text-white file:font-semibold hover:file:bg-[#5e1c25] cursor-pointer" />
