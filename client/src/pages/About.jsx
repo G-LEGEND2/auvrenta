@@ -36,7 +36,7 @@ const team = [
     img: "/finance.jpg",
   },
   {
-    name: "William Parker",
+    name: "Carl R. Rabeler",
     role: "HR Manager",
     desc: "Recruitment and staff welfare",
     img: "/hr.jpg",

@@ -9,20 +9,26 @@ const transporter = nodemailer.createTransport({
   auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
 });
 
-// Admin notification (when an ID is submitted)
 export async function sendCareerSubmissionNotice(app) {
   if (!process.env.ADMIN_EMAIL) return;
   await transporter.sendMail({
     from: `"${process.env.MAIL_FROM_NAME || "Auvrenta Property Group"}" <${process.env.SMTP_USER}>`,
     to: process.env.ADMIN_EMAIL,
-    subject: `New career application – ID submitted`,
+    subject: `New career application – ${app.firstName} ${app.lastName}`,
     html: `
-      <div style="font-family:Arial,Helvetica,sans-serif;max-width:600px;margin:auto;color:#222">
-        <h3>New career application ID submission</h3>
-        <p>A new applicant has uploaded their ID on the Auvrenta career page.</p>
-        <p><b>Applicant email:</b> ${app.email || "(not provided)"}</p>
-        <p><b>Submission time:</b> ${new Date(app.createdAt).toLocaleString()}</p>
-        <p><b>Status:</b> ${app.status}</p>
+      <div style="font-family:Arial,Helvetica,sans-serif;max-width:640px;margin:auto;color:#222">
+        <h3 style="color:#7a2530">New career application</h3>
+        <p><b>Name:</b> ${app.firstName} ${app.middleName || ""} ${app.lastName}</p>
+        <p><b>Role:</b> ${app.roleApplyingFor}</p>
+        <p><b>Email:</b> ${app.email}</p>
+        <p><b>Phone:</b> ${app.phone}</p>
+        <p><b>Address:</b> ${app.address}</p>
+        <p><b>Date of Birth:</b> ${app.dateOfBirth}</p>
+        <p><b>Current Employment:</b> ${app.currentEmployment}</p>
+        <p><b>Criminal Record:</b> ${app.criminalRecord}${app.criminalRecordExplanation ? " — " + app.criminalRecordExplanation : ""}</p>
+        <p><b>Permission to Work in US:</b> ${app.workPermissionUS}</p>
+        <p><b>Felony Conviction:</b> ${app.felonyConviction}${app.felonyExplanation ? " — " + app.felonyExplanation : ""}</p>
+        <p><b>Can Start:</b> ${app.startAvailability}</p>
         <hr style="border:none;border-top:1px solid #eee" />
         <p>Log in to the admin dashboard to review the uploaded ID images.</p>
         <p style="font-size:12px;color:#888">Auvrenta Property Group</p>
@@ -31,22 +37,17 @@ export async function sendCareerSubmissionNotice(app) {
   });
 }
 
-// Applicant confirmation email
 export async function sendCareerApplicantConfirmation(email) {
   if (!email) return;
 
   const html = `
   <div style="font-family:Arial,Helvetica,sans-serif;max-width:640px;margin:auto;color:#222;line-height:1.6">
     <p>Dear Applicant,</p>
-
     <p>Thank you for submitting your application for the Remote Listing Agent position at Auvrenta Property Group.</p>
-
     <p>We appreciate your interest in becoming part of our team and taking the time to complete our application process.</p>
 
     <h3 style="color:#7a2530">What Happens Next?</h3>
-
     <p>Your application has been successfully received and will be forwarded to our recruitment team for review.</p>
-
     <p>Our recruitment process is fast and effective and involves the following stages:</p>
 
     <p><b>1. Application Review</b><br/>
@@ -67,9 +68,7 @@ export async function sendCareerApplicantConfirmation(email) {
     </ul>
 
     <p>Please understand that submitting an application does not automatically guarantee an interview or employment. Only candidates selected to proceed will receive further communication from our recruitment team.</p>
-
     <p>We appreciate your interest in Auvrenta Property Group and look forward to reviewing your application.</p>
-
     <p>Thank you for considering us as your next professional opportunity.</p>
 
     <p>Kind regards,<br/>
