@@ -19,6 +19,9 @@ const ApplicantBlock = ({ title, a }) => {
         <p><b>Occupation:</b> {a.occupation}</p>
         <p><b>Monthly Income:</b> ${a.monthlyIncome}</p>
         <p><b>Annual Gross:</b> ${a.annualGrossIncome}</p>
+        <p><b>Pets:</b> {a.hasPets}{a.howManyPets && ` (${a.howManyPets})`}</p>
+        <p><b>Smokes:</b> {a.smokes}</p>
+        <p><b>Rent Payment:</b> {a.rentPaymentMethod}</p>
       </div>
       <div className="flex flex-wrap gap-3 mt-2 text-xs">
         <a href={a.dlFront} target="_blank" rel="noreferrer" className="text-[#7a2530] hover:underline">DL Front</a>
@@ -118,11 +121,6 @@ export default function AdminRentals() {
                       <td colSpan={5} className="p-4 space-y-3 text-xs">
                         <ApplicantBlock title="Applicant 1" a={r.applicant1} />
                         {r.applicant2 && <ApplicantBlock title="Applicant 2" a={r.applicant2} />}
-                        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 pt-2">
-                          <p><b>Pets:</b> {r.hasPets} {r.howManyPets && `(${r.howManyPets})`}</p>
-                          <p><b>Smokes:</b> {r.smokes}</p>
-                          <p><b>Rent Payment:</b> {r.rentPaymentMethod}</p>
-                        </div>
                       </td>
                     </tr>
                   )}

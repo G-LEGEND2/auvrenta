@@ -18,18 +18,20 @@ const buildApplicant = (prefix, body, files) => ({
   annualGrossIncome: String(body[`${prefix}AnnualGrossIncome`]).trim(),
   proofOfIncomePath: files[`${prefix}ProofOfIncome`]?.[0]
     ? `/uploads/rentals/${files[`${prefix}ProofOfIncome`][0].filename}` : "",
+  hasPets: body[`${prefix}HasPets`],
+  howManyPets: body[`${prefix}HasPets`] === "Yes" ? (body[`${prefix}HowManyPets`] || "").trim() : "",
+  smokes: body[`${prefix}Smokes`],
+  rentPaymentMethod: body[`${prefix}RentPaymentMethod`],
 });
 
 const validateApplicant = (prefix, body, files, required, next) => {
   const docFields = ["DlFront", "DlBack", "SsnFront", "SsnBack"];
-  for (const f of docFields) {
-    if (required && !files?.[`${prefix}${f}`]?.[0])
-      return next(errorHandler(400, `${prefix} – missing ID doc`));
-  }
+
   if (!required) {
     const any = docFields.some((f) => files?.[`${prefix}${f}`]?.[0]);
     if (!any) return false; // no A2
   }
+
   for (const f of docFields) {
     if (!files?.[`${prefix}${f}`]?.[0])
       return next(errorHandler(400, `${prefix} – all 4 ID docs required`));
@@ -39,6 +41,13 @@ const validateApplicant = (prefix, body, files, required, next) => {
   if (!body[`${prefix}EmployerName`] || !body[`${prefix}Occupation`] ||
       !body[`${prefix}MonthlyIncome`] || !body[`${prefix}AnnualGrossIncome`])
     return next(errorHandler(400, `${prefix} – missing employment fields`));
+  if (!["Yes", "No"].includes(body[`${prefix}HasPets`]))
+    return next(errorHandler(400, `${prefix} – pets answer required`));
+  if (!["Yes", "No", "Occasionally"].includes(body[`${prefix}Smokes`]))
+    return next(errorHandler(400, `${prefix} – smoking answer required`));
+  if (!["Bank Payment", "Chime Pay", "Other"].includes(body[`${prefix}RentPaymentMethod`]))
+    return next(errorHandler(400, `${prefix} – rent payment method required`));
+
   return true;
 };
 
@@ -48,22 +57,14 @@ export const createRentalApplication = async (req, res, next) => {
     const files = req.files;
 
     if (!body.listingId) return next(errorHandler(400, "Listing ID required"));
-
-    // Household
-    if (!["Yes", "No"].includes(body.hasPets)) return next(errorHandler(400, "Pets required"));
-    if (!["Yes", "No", "Occasionally"].includes(body.smokes)) return next(errorHandler(400, "Smoking required"));
-    if (!["Bank Payment", "Chime Pay", "Other"].includes(body.rentPaymentMethod))
-      return next(errorHandler(400, "Rent payment method required"));
     if (body.certified !== "true" && body.certified !== true)
       return next(errorHandler(400, "Certification required"));
 
-    // Applicant 1 — always required
     const a1 = validateApplicant("a1", body, files, true, next);
     if (!a1) return;
 
-    // Applicant 2 — optional
     const a2 = validateApplicant("a2", body, files, false, next);
-    if (a2 === undefined) return; // next() already called with error
+    if (a2 === undefined) return;
 
     const listing = await Listing.findById(body.listingId);
     if (!listing) return next(errorHandler(404, "Listing not found"));
@@ -74,10 +75,6 @@ export const createRentalApplication = async (req, res, next) => {
       bookingRef: makeRef(),
       applicant1: buildApplicant("a1", body, files),
       applicant2: a2 ? buildApplicant("a2", body, files) : null,
-      hasPets: body.hasPets,
-      howManyPets: body.hasPets === "Yes" ? (body.howManyPets || "").trim() : "",
-      smokes: body.smokes,
-      rentPaymentMethod: body.rentPaymentMethod,
       certified: true,
     };
 
