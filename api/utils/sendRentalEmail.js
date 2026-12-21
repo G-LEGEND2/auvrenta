@@ -11,6 +11,8 @@ const transporter = nodemailer.createTransport({
 
 export async function sendRentalAdminNotice(app) {
   if (!process.env.ADMIN_EMAIL) return;
+  const a1 = app.applicant1 || {};
+  const a2 = app.applicant2;
   await transporter.sendMail({
     from: `"${process.env.MAIL_FROM_NAME || "Auvrenta Property Group"}" <${process.env.SMTP_USER}>`,
     to: process.env.ADMIN_EMAIL,
@@ -20,9 +22,21 @@ export async function sendRentalAdminNotice(app) {
         <h3 style="color:#7a2530">New rental application</h3>
         <p><b>Reference:</b> ${app.bookingRef}</p>
         <p><b>Property:</b> ${app.listingTitle}</p>
-        <p><b>Employed:</b> ${app.employed} — ${app.employerName} (${app.occupation})</p>
-        <p><b>Monthly Income:</b> ${app.monthlyIncome}</p>
-        <p><b>Annual Gross:</b> ${app.annualGrossIncome}</p>
+
+        <p><b>Applicant 1:</b><br/>
+        Employed: ${a1.employed}<br/>
+        Employer: ${a1.employerName}<br/>
+        Occupation: ${a1.occupation}<br/>
+        Monthly Income: ${a1.monthlyIncome}<br/>
+        Annual Gross: ${a1.annualGrossIncome}</p>
+
+        ${a2 ? `<p><b>Applicant 2:</b><br/>
+        Employed: ${a2.employed}<br/>
+        Employer: ${a2.employerName}<br/>
+        Occupation: ${a2.occupation}<br/>
+        Monthly Income: ${a2.monthlyIncome}<br/>
+        Annual Gross: ${a2.annualGrossIncome}</p>` : "<p><i>No second applicant</i></p>"}
+
         <p><b>Pets:</b> ${app.hasPets}${app.howManyPets ? " — " + app.howManyPets : ""}</p>
         <p><b>Smokes:</b> ${app.smokes}</p>
         <p><b>Rent Payment Method:</b> ${app.rentPaymentMethod}</p>

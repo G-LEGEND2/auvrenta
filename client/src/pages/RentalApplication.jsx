@@ -1,58 +1,80 @@
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 
+const emptyApplicant = {
+  employed: "", employerName: "", occupation: "",
+  monthlyIncome: "", annualGrossIncome: "",
+};
+
 export default function RentalApplication() {
   const { id } = useParams();
   const [listing, setListing] = useState(null);
-  const [form, setForm] = useState({
-    employed: "", employerName: "", occupation: "",
-    monthlyIncome: "", annualGrossIncome: "",
-    hasPets: "", howManyPets: "", smokes: "",
-    rentPaymentMethod: "", certified: false,
+  const [a1, setA1] = useState(emptyApplicant);
+  const [a2, setA2] = useState(emptyApplicant);
+  const [household, setHousehold] = useState({
+    hasPets: "", howManyPets: "", smokes: "", rentPaymentMethod: "", certified: false,
   });
   const [files, setFiles] = useState({
-    a1DlFront: null, a1DlBack: null, a1SsnFront: null, a1SsnBack: null,
-    a2DlFront: null, a2DlBack: null, a2SsnFront: null, a2SsnBack: null,
-    proofOfIncome: null,
+    a1DlFront: null, a1DlBack: null, a1SsnFront: null, a1SsnBack: null, a1ProofOfIncome: null,
+    a2DlFront: null, a2DlBack: null, a2SsnFront: null, a2SsnBack: null, a2ProofOfIncome: null,
   });
+  const [showA2, setShowA2] = useState(false);
   const [err, setErr] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
   const [refCode, setRefCode] = useState("");
-  const [showApplicant2, setShowApplicant2] = useState(false);
 
   useEffect(() => {
     fetch(`/api/listing/get/${id}`).then((r) => r.json()).then(setListing).catch(() => {});
   }, [id]);
 
-  const onChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+  const onA1 = (e) => setA1({ ...a1, [e.target.name]: e.target.value });
+  const onA2 = (e) => setA2({ ...a2, [e.target.name]: e.target.value });
+  const onHouse = (e) => setHousehold({ ...household, [e.target.name]: e.target.value });
   const onFile = (field) => (e) => setFiles({ ...files, [field]: e.target.files[0] });
 
   const submit = async (e) => {
     e.preventDefault();
     setErr("");
-    if (!form.certified) return setErr("Please tick the certification.");
+    if (!household.certified) return setErr("Please tick the certification.");
 
-    const a1 = ["a1DlFront", "a1DlBack", "a1SsnFront", "a1SsnBack"];
-    for (const key of a1) {
-      if (!files[key]) return setErr("Please upload all Applicant 1 documents.");
-    }
+    const a1Docs = ["a1DlFront", "a1DlBack", "a1SsnFront", "a1SsnBack"];
+    for (const k of a1Docs) if (!files[k]) return setErr("Please upload all Applicant 1 documents.");
 
-    const a2 = ["a2DlFront", "a2DlBack", "a2SsnFront", "a2SsnBack"];
-    const a2Provided = a2.filter((k) => files[k]);
-    if (showApplicant2 && a2Provided.length > 0 && a2Provided.length < 4) {
-      return setErr("Applicant 2 – please upload all 4 documents or leave all empty.");
+    const a2Docs = ["a2DlFront", "a2DlBack", "a2SsnFront", "a2SsnBack"];
+    if (showA2) {
+      for (const k of a2Docs) if (!files[k]) return setErr("Please upload all Applicant 2 documents.");
     }
 
     setSubmitting(true);
     const fd = new FormData();
     fd.append("listingId", id);
     fd.append("certified", "true");
-    Object.entries(form).forEach(([k, v]) => {
-      if (k === "certified") return;
-      fd.append(k, String(v));
+    // household
+    fd.append("hasPets", household.hasPets);
+    fd.append("howManyPets", household.howManyPets);
+    fd.append("smokes", household.smokes);
+    fd.append("rentPaymentMethod", household.rentPaymentMethod);
+    // a1
+    fd.append("a1Employed", a1.employed);
+    fd.append("a1EmployerName", a1.employerName);
+    fd.append("a1Occupation", a1.occupation);
+    fd.append("a1MonthlyIncome", a1.monthlyIncome);
+    fd.append("a1AnnualGrossIncome", a1.annualGrossIncome);
+    Object.entries(files).forEach(([k, v]) => {
+      if (k.startsWith("a1") && v) fd.append(k, v);
     });
-    Object.entries(files).forEach(([k, v]) => { if (v) fd.append(k, v); });
+    // a2
+    if (showA2) {
+      fd.append("a2Employed", a2.employed);
+      fd.append("a2EmployerName", a2.employerName);
+      fd.append("a2Occupation", a2.occupation);
+      fd.append("a2MonthlyIncome", a2.monthlyIncome);
+      fd.append("a2AnnualGrossIncome", a2.annualGrossIncome);
+      Object.entries(files).forEach(([k, v]) => {
+        if (k.startsWith("a2") && v) fd.append(k, v);
+      });
+    }
 
     try {
       const res = await fetch("/api/rental/create", { method: "POST", body: fd });
@@ -94,86 +116,78 @@ export default function RentalApplication() {
     </div>
   );
 
+  const ApplicantSection = ({ title, state, onChange, prefix, optional }) => (
+    <section className="border rounded-lg p-5 bg-gray-50">
+      <h2 className="text-xl font-bold text-gray-900 mb-3">{title}</h2>
+
+      <p className="text-sm font-semibold text-gray-700 mb-2">Proof of Identity</p>
+      <div className="space-y-4 mb-6">
+        <UploadField field={`${prefix}DlFront`} label="Driver License - Front" hint="Clear front photo of your driver's license with all angles showing." optional={optional} />
+        <UploadField field={`${prefix}DlBack`} label="Driver License - Back" hint="Clear back photo of your driver's license with all angles showing." optional={optional} />
+        <UploadField field={`${prefix}SsnFront`} label="SSN Card - Front" hint="Clear front photo of your SSN Card with all angles showing." optional={optional} />
+        <UploadField field={`${prefix}SsnBack`} label="SSN Card - Back" hint="Clear back photo of your SSN Card with all angles showing." optional={optional} />
+      </div>
+
+      <p className="text-sm font-semibold text-gray-700 mb-2">Employment &amp; Income</p>
+      <div className="space-y-4">
+        <div>
+          <label className="block text-sm font-semibold text-gray-700 mb-1">Are you currently employed? *</label>
+          <select name="employed" required={!optional} value={state.employed} onChange={onChange} className="w-full border rounded px-3 py-2 bg-white">
+            <option value="">Select one</option><option value="Yes">Yes</option><option value="No">No</option>
+          </select>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div><label className="block text-sm font-semibold text-gray-700 mb-1">Employer Name *</label><input name="employerName" required={!optional} value={state.employerName} onChange={onChange} className="w-full border rounded px-3 py-2 bg-white" /></div>
+          <div><label className="block text-sm font-semibold text-gray-700 mb-1">Occupation *</label><input name="occupation" required={!optional} value={state.occupation} onChange={onChange} className="w-full border rounded px-3 py-2 bg-white" /></div>
+          <div><label className="block text-sm font-semibold text-gray-700 mb-1">Monthly Income *</label><input name="monthlyIncome" required={!optional} value={state.monthlyIncome} onChange={onChange} className="w-full border rounded px-3 py-2 bg-white" /></div>
+          <div><label className="block text-sm font-semibold text-gray-700 mb-1">Annual Gross Income *</label><input name="annualGrossIncome" required={!optional} value={state.annualGrossIncome} onChange={onChange} className="w-full border rounded px-3 py-2 bg-white" /></div>
+        </div>
+        <UploadField field={`${prefix}ProofOfIncome`} label="Proof of Income – Paystub, W-2 or Bank Statement" optional />
+      </div>
+    </section>
+  );
+
   return (
     <div className="max-w-3xl mx-auto px-4 pt-28 pb-16">
       <div className="bg-white rounded-lg shadow p-6 md:p-10">
-        <p className="text-[#7a2530] text-xs tracking-[0.25em] uppercase mb-2 font-semibold">
-          Rental Application
-        </p>
+        <p className="text-[#7a2530] text-xs tracking-[0.25em] uppercase mb-2 font-semibold">Rental Application</p>
         <h1 className="text-3xl md:text-4xl font-bold mb-1">Apply for {listing.title}</h1>
         <p className="text-gray-500 mb-8">{listing.location}</p>
 
         <form onSubmit={submit} className="space-y-8">
+          <ApplicantSection title="Applicant 1" state={a1} onChange={onA1} prefix="a1" optional={false} />
 
-          <section>
-            <h2 className="text-xl font-bold text-gray-900 mb-3">Applicant 1 – Proof of Identity</h2>
-            <div className="space-y-4">
-              <UploadField field="a1DlFront" label="Driver License - Front" hint="Clear front photo of your driver's license with all angles showing." />
-              <UploadField field="a1DlBack" label="Driver License - Back" hint="Clear back photo of your driver's license with all angles showing." />
-              <UploadField field="a1SsnFront" label="SSN Card - Front" hint="Clear front photo of your SSN Card with all angles showing." />
-              <UploadField field="a1SsnBack" label="SSN Card - Back" hint="Clear back photo of your SSN Card with all angles showing." />
-            </div>
-          </section>
+          <label className="flex items-center gap-3 cursor-pointer">
+            <input type="checkbox" checked={showA2} onChange={(e) => setShowA2(e.target.checked)} className="w-4 h-4 accent-[#7a2530]" />
+            <span className="text-base font-bold text-gray-900">Add a second applicant (optional)</span>
+          </label>
 
-          <section>
-            <label className="flex items-center gap-3 cursor-pointer">
-              <input type="checkbox" checked={showApplicant2} onChange={(e) => setShowApplicant2(e.target.checked)} className="w-4 h-4 accent-[#7a2530]" />
-              <span className="text-base font-bold text-gray-900">Add a second applicant (optional)</span>
-            </label>
-            {showApplicant2 && (
-              <div className="mt-4 space-y-4">
-                <h2 className="text-xl font-bold text-gray-900">Applicant 2 – Proof of Identity</h2>
-                <UploadField field="a2DlFront" label="Driver License - Front" optional hint="Clear front photo of applicant 2 driver's license." />
-                <UploadField field="a2DlBack" label="Driver License - Back" optional hint="Clear back photo of applicant 2 driver's license." />
-                <UploadField field="a2SsnFront" label="SSN Card - Front" optional hint="Clear front photo of applicant 2 SSN Card." />
-                <UploadField field="a2SsnBack" label="SSN Card - Back" optional hint="Clear back photo of applicant 2 SSN Card." />
-              </div>
-            )}
-          </section>
-
-          <section>
-            <h2 className="text-xl font-bold text-gray-900 mb-3">Employment &amp; Income</h2>
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-1">Are you currently employed? *</label>
-                <select name="employed" required value={form.employed} onChange={onChange} className="w-full border rounded px-3 py-2">
-                  <option value="">Select one</option><option value="Yes">Yes</option><option value="No">No</option>
-                </select>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <div><label className="block text-sm font-semibold text-gray-700 mb-1">Employer Name *</label><input name="employerName" required value={form.employerName} onChange={onChange} className="w-full border rounded px-3 py-2" /></div>
-                <div><label className="block text-sm font-semibold text-gray-700 mb-1">Occupation *</label><input name="occupation" required value={form.occupation} onChange={onChange} className="w-full border rounded px-3 py-2" /></div>
-                <div><label className="block text-sm font-semibold text-gray-700 mb-1">Monthly Income *</label><input name="monthlyIncome" required value={form.monthlyIncome} onChange={onChange} className="w-full border rounded px-3 py-2" /></div>
-                <div><label className="block text-sm font-semibold text-gray-700 mb-1">Annual Gross Income *</label><input name="annualGrossIncome" required value={form.annualGrossIncome} onChange={onChange} className="w-full border rounded px-3 py-2" /></div>
-              </div>
-              <UploadField field="proofOfIncome" label="Proof of Income – Paystub, W-2 or Bank Statement" optional />
-            </div>
-          </section>
+          {showA2 && <ApplicantSection title="Applicant 2" state={a2} onChange={onA2} prefix="a2" optional={false} />}
 
           <section>
             <h2 className="text-xl font-bold text-gray-900 mb-3">Lifestyle &amp; Preferences</h2>
             <div className="space-y-4">
               <div>
                 <label className="block text-sm font-semibold text-gray-700 mb-1">Do you have pet(s)? *</label>
-                <select name="hasPets" required value={form.hasPets} onChange={onChange} className="w-full border rounded px-3 py-2">
+                <select name="hasPets" required value={household.hasPets} onChange={onHouse} className="w-full border rounded px-3 py-2">
                   <option value="">Select one</option><option value="Yes">Yes</option><option value="No">No</option>
                 </select>
               </div>
-              {form.hasPets === "Yes" && (
+              {household.hasPets === "Yes" && (
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-1">If yes, how many? *</label>
-                  <input name="howManyPets" required value={form.howManyPets} onChange={onChange} className="w-full border rounded px-3 py-2" />
+                  <input name="howManyPets" required value={household.howManyPets} onChange={onHouse} className="w-full border rounded px-3 py-2" />
                 </div>
               )}
               <div>
                 <label className="block text-sm font-semibold text-gray-700 mb-1">Do you smoke? *</label>
-                <select name="smokes" required value={form.smokes} onChange={onChange} className="w-full border rounded px-3 py-2">
+                <select name="smokes" required value={household.smokes} onChange={onHouse} className="w-full border rounded px-3 py-2">
                   <option value="">Select one</option><option value="Yes">Yes</option><option value="No">No</option><option value="Occasionally">Occasionally</option>
                 </select>
               </div>
               <div>
                 <label className="block text-sm font-semibold text-gray-700 mb-1">Desired Rent Payment Method *</label>
-                <select name="rentPaymentMethod" required value={form.rentPaymentMethod} onChange={onChange} className="w-full border rounded px-3 py-2">
+                <select name="rentPaymentMethod" required value={household.rentPaymentMethod} onChange={onHouse} className="w-full border rounded px-3 py-2">
                   <option value="">Select one</option>
                   <option value="Bank Payment">Bank Payment</option>
                   <option value="Chime Pay">Chime Pay</option>
@@ -186,7 +200,7 @@ export default function RentalApplication() {
           <section>
             <h2 className="text-xl font-bold text-gray-900 mb-3">Accuracy Certification</h2>
             <label className="flex items-start gap-3 bg-gray-50 border rounded p-4 cursor-pointer">
-              <input type="checkbox" checked={form.certified} onChange={(e) => setForm({ ...form, certified: e.target.checked })} className="mt-1 w-4 h-4 accent-[#7a2530]" />
+              <input type="checkbox" checked={household.certified} onChange={(e) => setHousehold({ ...household, certified: e.target.checked })} className="mt-1 w-4 h-4 accent-[#7a2530]" />
               <span className="text-sm text-gray-700 leading-relaxed">
                 I certify that the information provided in this application is true and complete to the best of my knowledge.
               </span>

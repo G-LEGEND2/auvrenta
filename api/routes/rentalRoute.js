@@ -15,11 +15,12 @@ router.post(
     { name: "a1DlBack", maxCount: 1 },
     { name: "a1SsnFront", maxCount: 1 },
     { name: "a1SsnBack", maxCount: 1 },
+    { name: "a1ProofOfIncome", maxCount: 1 },
     { name: "a2DlFront", maxCount: 1 },
     { name: "a2DlBack", maxCount: 1 },
     { name: "a2SsnFront", maxCount: 1 },
     { name: "a2SsnBack", maxCount: 1 },
-    { name: "proofOfIncome", maxCount: 1 },
+    { name: "a2ProofOfIncome", maxCount: 1 },
   ]),
   createRentalApplication
 );

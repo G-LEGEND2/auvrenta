@@ -6,69 +6,83 @@ import { sendRentalAdminNotice } from "../utils/sendRentalEmail.js";
 const makeRef = () =>
   "RA-" + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 5).toUpperCase();
 
+const buildApplicant = (prefix, body, files) => ({
+  dlFront: `/uploads/rentals/${files[`${prefix}DlFront`][0].filename}`,
+  dlBack: `/uploads/rentals/${files[`${prefix}DlBack`][0].filename}`,
+  ssnFront: `/uploads/rentals/${files[`${prefix}SsnFront`][0].filename}`,
+  ssnBack: `/uploads/rentals/${files[`${prefix}SsnBack`][0].filename}`,
+  employed: body[`${prefix}Employed`],
+  employerName: body[`${prefix}EmployerName`].trim(),
+  occupation: body[`${prefix}Occupation`].trim(),
+  monthlyIncome: String(body[`${prefix}MonthlyIncome`]).trim(),
+  annualGrossIncome: String(body[`${prefix}AnnualGrossIncome`]).trim(),
+  proofOfIncomePath: files[`${prefix}ProofOfIncome`]?.[0]
+    ? `/uploads/rentals/${files[`${prefix}ProofOfIncome`][0].filename}` : "",
+});
+
+const validateApplicant = (prefix, body, files, required, next) => {
+  const docFields = ["DlFront", "DlBack", "SsnFront", "SsnBack"];
+  for (const f of docFields) {
+    if (required && !files?.[`${prefix}${f}`]?.[0])
+      return next(errorHandler(400, `${prefix} – missing ID doc`));
+  }
+  if (!required) {
+    const any = docFields.some((f) => files?.[`${prefix}${f}`]?.[0]);
+    if (!any) return false; // no A2
+  }
+  for (const f of docFields) {
+    if (!files?.[`${prefix}${f}`]?.[0])
+      return next(errorHandler(400, `${prefix} – all 4 ID docs required`));
+  }
+  if (!["Yes", "No"].includes(body[`${prefix}Employed`]))
+    return next(errorHandler(400, `${prefix} – employment answer required`));
+  if (!body[`${prefix}EmployerName`] || !body[`${prefix}Occupation`] ||
+      !body[`${prefix}MonthlyIncome`] || !body[`${prefix}AnnualGrossIncome`])
+    return next(errorHandler(400, `${prefix} – missing employment fields`));
+  return true;
+};
+
 export const createRentalApplication = async (req, res, next) => {
   try {
-    const {
-      listingId, employed, employerName, occupation,
-      monthlyIncome, annualGrossIncome,
-      hasPets, howManyPets, smokes, rentPaymentMethod, certified,
-    } = req.body;
+    const body = req.body;
+    const files = req.files;
 
-    if (!listingId) return next(errorHandler(400, "Listing ID required"));
-    if (!["Yes", "No"].includes(employed)) return next(errorHandler(400, "Employment answer required"));
-    if (!employerName || !occupation || !monthlyIncome || !annualGrossIncome)
-      return next(errorHandler(400, "Missing employment fields"));
-    if (!["Yes", "No"].includes(hasPets)) return next(errorHandler(400, "Pets answer required"));
-    if (!["Yes", "No", "Occasionally"].includes(smokes)) return next(errorHandler(400, "Smoking answer required"));
-    if (!["Bank Payment", "Chime Pay", "Other"].includes(rentPaymentMethod))
+    if (!body.listingId) return next(errorHandler(400, "Listing ID required"));
+
+    // Household
+    if (!["Yes", "No"].includes(body.hasPets)) return next(errorHandler(400, "Pets required"));
+    if (!["Yes", "No", "Occasionally"].includes(body.smokes)) return next(errorHandler(400, "Smoking required"));
+    if (!["Bank Payment", "Chime Pay", "Other"].includes(body.rentPaymentMethod))
       return next(errorHandler(400, "Rent payment method required"));
-    if (certified !== "true" && certified !== true)
+    if (body.certified !== "true" && body.certified !== true)
       return next(errorHandler(400, "Certification required"));
 
-    // Applicant 1 — all 4 required
-    const a1 = ["a1DlFront", "a1DlBack", "a1SsnFront", "a1SsnBack"];
-    for (const field of a1) {
-      if (!req.files?.[field]?.[0])
-        return next(errorHandler(400, `Applicant 1 – ${field} file required`));
-    }
+    // Applicant 1 — always required
+    const a1 = validateApplicant("a1", body, files, true, next);
+    if (!a1) return;
 
-    // Applicant 2 — either all 4 or none
-    const a2 = ["a2DlFront", "a2DlBack", "a2SsnFront", "a2SsnBack"];
-    const a2Provided = a2.filter((f) => req.files?.[f]?.[0]);
-    if (a2Provided.length > 0 && a2Provided.length < 4) {
-      return next(errorHandler(400,
-        "Applicant 2 – please upload all 4 documents (DL front/back + SSN front/back) or leave all empty"));
-    }
+    // Applicant 2 — optional
+    const a2 = validateApplicant("a2", body, files, false, next);
+    if (a2 === undefined) return; // next() already called with error
 
-    const listing = await Listing.findById(listingId);
+    const listing = await Listing.findById(body.listingId);
     if (!listing) return next(errorHandler(404, "Listing not found"));
 
-    const app = await RentalApplication.create({
+    const doc = {
       listing: listing._id,
       listingTitle: listing.title,
       bookingRef: makeRef(),
-      a1DlFront: `/uploads/rentals/${req.files.a1DlFront[0].filename}`,
-      a1DlBack: `/uploads/rentals/${req.files.a1DlBack[0].filename}`,
-      a1SsnFront: `/uploads/rentals/${req.files.a1SsnFront[0].filename}`,
-      a1SsnBack: `/uploads/rentals/${req.files.a1SsnBack[0].filename}`,
-      a2DlFront: req.files?.a2DlFront?.[0] ? `/uploads/rentals/${req.files.a2DlFront[0].filename}` : "",
-      a2DlBack: req.files?.a2DlBack?.[0] ? `/uploads/rentals/${req.files.a2DlBack[0].filename}` : "",
-      a2SsnFront: req.files?.a2SsnFront?.[0] ? `/uploads/rentals/${req.files.a2SsnFront[0].filename}` : "",
-      a2SsnBack: req.files?.a2SsnBack?.[0] ? `/uploads/rentals/${req.files.a2SsnBack[0].filename}` : "",
-      employed, employerName, occupation,
-      monthlyIncome, annualGrossIncome,
-      proofOfIncomePath: req.files?.proofOfIncome?.[0]
-        ? `/uploads/rentals/${req.files.proofOfIncome[0].filename}` : "",
-      hasPets,
-      howManyPets: hasPets === "Yes" ? (howManyPets || "").trim() : "",
-      smokes, rentPaymentMethod,
+      applicant1: buildApplicant("a1", body, files),
+      applicant2: a2 ? buildApplicant("a2", body, files) : null,
+      hasPets: body.hasPets,
+      howManyPets: body.hasPets === "Yes" ? (body.howManyPets || "").trim() : "",
+      smokes: body.smokes,
+      rentPaymentMethod: body.rentPaymentMethod,
       certified: true,
-    });
+    };
 
-    sendRentalAdminNotice(app).catch((e) =>
-      console.error("Rental admin email error:", e.message)
-    );
-
+    const app = await RentalApplication.create(doc);
+    sendRentalAdminNotice(app).catch((e) => console.error("Rental admin email error:", e.message));
     res.status(201).json({ success: true, bookingRef: app.bookingRef });
   } catch (err) { next(err); }
 };

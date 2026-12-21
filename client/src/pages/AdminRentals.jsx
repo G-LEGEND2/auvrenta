@@ -8,6 +8,29 @@ const statusColors = {
   declined: "bg-red-100 text-red-900",
 };
 
+const ApplicantBlock = ({ title, a }) => {
+  if (!a) return null;
+  return (
+    <div className="border rounded p-3 bg-white">
+      <p className="font-bold text-gray-800">{title}</p>
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-2 mt-2 text-xs">
+        <p><b>Employed:</b> {a.employed}</p>
+        <p><b>Employer:</b> {a.employerName}</p>
+        <p><b>Occupation:</b> {a.occupation}</p>
+        <p><b>Monthly Income:</b> ${a.monthlyIncome}</p>
+        <p><b>Annual Gross:</b> ${a.annualGrossIncome}</p>
+      </div>
+      <div className="flex flex-wrap gap-3 mt-2 text-xs">
+        <a href={a.dlFront} target="_blank" rel="noreferrer" className="text-[#7a2530] hover:underline">DL Front</a>
+        <a href={a.dlBack} target="_blank" rel="noreferrer" className="text-[#7a2530] hover:underline">DL Back</a>
+        <a href={a.ssnFront} target="_blank" rel="noreferrer" className="text-[#7a2530] hover:underline">SSN Front</a>
+        <a href={a.ssnBack} target="_blank" rel="noreferrer" className="text-[#7a2530] hover:underline">SSN Back</a>
+        {a.proofOfIncomePath && <a href={a.proofOfIncomePath} target="_blank" rel="noreferrer" className="text-[#7a2530] hover:underline">Proof of Income</a>}
+      </div>
+    </div>
+  );
+};
+
 export default function AdminRentals() {
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -63,8 +86,7 @@ export default function AdminRentals() {
               <tr>
                 <th className="p-3">Ref</th>
                 <th className="p-3">Property</th>
-                <th className="p-3">Employer</th>
-                <th className="p-3">Income</th>
+                <th className="p-3">Applicants</th>
                 <th className="p-3">Status</th>
                 <th className="p-3">Actions</th>
               </tr>
@@ -75,8 +97,10 @@ export default function AdminRentals() {
                   <tr key={r._id} className="border-t align-top">
                     <td className="p-3 font-mono text-xs">{r.bookingRef}</td>
                     <td className="p-3">{r.listingTitle}</td>
-                    <td className="p-3">{r.employerName} ({r.occupation})</td>
-                    <td className="p-3">${r.monthlyIncome} / mo</td>
+                    <td className="p-3">
+                      <b>A1:</b> {r.applicant1?.employerName} — ${r.applicant1?.monthlyIncome}/mo
+                      {r.applicant2 && (<><br /><b>A2:</b> {r.applicant2.employerName} — ${r.applicant2.monthlyIncome}/mo</>)}
+                    </td>
                     <td className="p-3"><span className={`text-xs px-2 py-1 rounded capitalize ${statusColors[r.status]}`}>{r.status}</span></td>
                     <td className="p-3">
                       <button onClick={() => setOpenId(openId === r._id ? null : r._id)} className="text-[#7a2530] hover:underline text-xs">
@@ -91,43 +115,14 @@ export default function AdminRentals() {
                   </tr>
                   {openId === r._id && (
                     <tr key={r._id + "-details"} className="bg-gray-50 border-t">
-                      <td colSpan={6} className="p-4 text-xs space-y-3">
-                        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                          <p><b>Employed:</b> {r.employed}</p>
-                          <p><b>Annual Gross:</b> {r.annualGrossIncome}</p>
+                      <td colSpan={5} className="p-4 space-y-3 text-xs">
+                        <ApplicantBlock title="Applicant 1" a={r.applicant1} />
+                        {r.applicant2 && <ApplicantBlock title="Applicant 2" a={r.applicant2} />}
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 pt-2">
                           <p><b>Pets:</b> {r.hasPets} {r.howManyPets && `(${r.howManyPets})`}</p>
                           <p><b>Smokes:</b> {r.smokes}</p>
                           <p><b>Rent Payment:</b> {r.rentPaymentMethod}</p>
                         </div>
-
-                        <div>
-                          <p className="font-bold text-gray-700 mt-3">Applicant 1 Docs</p>
-                          <div className="grid grid-cols-2 md:grid-cols-3 gap-2 mt-1">
-                            <a href={r.a1DlFront} target="_blank" rel="noreferrer" className="text-[#7a2530] hover:underline">DL Front</a>
-                            <a href={r.a1DlBack} target="_blank" rel="noreferrer" className="text-[#7a2530] hover:underline">DL Back</a>
-                            <a href={r.a1SsnFront} target="_blank" rel="noreferrer" className="text-[#7a2530] hover:underline">SSN Front</a>
-                            <a href={r.a1SsnBack} target="_blank" rel="noreferrer" className="text-[#7a2530] hover:underline">SSN Back</a>
-                          </div>
-                        </div>
-
-                        {(r.a2DlFront || r.a2DlBack || r.a2SsnFront || r.a2SsnBack) && (
-                          <div>
-                            <p className="font-bold text-gray-700 mt-3">Applicant 2 Docs</p>
-                            <div className="grid grid-cols-2 md:grid-cols-3 gap-2 mt-1">
-                              {r.a2DlFront && <a href={r.a2DlFront} target="_blank" rel="noreferrer" className="text-[#7a2530] hover:underline">DL Front</a>}
-                              {r.a2DlBack && <a href={r.a2DlBack} target="_blank" rel="noreferrer" className="text-[#7a2530] hover:underline">DL Back</a>}
-                              {r.a2SsnFront && <a href={r.a2SsnFront} target="_blank" rel="noreferrer" className="text-[#7a2530] hover:underline">SSN Front</a>}
-                              {r.a2SsnBack && <a href={r.a2SsnBack} target="_blank" rel="noreferrer" className="text-[#7a2530] hover:underline">SSN Back</a>}
-                            </div>
-                          </div>
-                        )}
-
-                        {r.proofOfIncomePath && (
-                          <div>
-                            <p className="font-bold text-gray-700 mt-3">Proof of Income</p>
-                            <a href={r.proofOfIncomePath} target="_blank" rel="noreferrer" className="text-[#7a2530] hover:underline">View Proof</a>
-                          </div>
-                        )}
                       </td>
                     </tr>
                   )}
