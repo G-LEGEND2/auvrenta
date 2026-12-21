@@ -8,31 +8,36 @@ const statusColors = {
   declined: "bg-red-100 text-red-900",
 };
 
-const ApplicantBlock = ({ title, a }) => {
-  if (!a) return null;
-  return (
-    <div className="border rounded p-3 bg-white">
-      <p className="font-bold text-gray-800">{title}</p>
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-2 mt-2 text-xs">
-        <p><b>Employed:</b> {a.employed}</p>
-        <p><b>Employer:</b> {a.employerName}</p>
-        <p><b>Occupation:</b> {a.occupation}</p>
-        <p><b>Monthly Income:</b> ${a.monthlyIncome}</p>
-        <p><b>Annual Gross:</b> ${a.annualGrossIncome}</p>
-        <p><b>Pets:</b> {a.hasPets}{a.howManyPets && ` (${a.howManyPets})`}</p>
-        <p><b>Smokes:</b> {a.smokes}</p>
-        <p><b>Rent Payment:</b> {a.rentPaymentMethod}</p>
-      </div>
-      <div className="flex flex-wrap gap-3 mt-2 text-xs">
-        <a href={a.dlFront} target="_blank" rel="noreferrer" className="text-[#7a2530] hover:underline">DL Front</a>
-        <a href={a.dlBack} target="_blank" rel="noreferrer" className="text-[#7a2530] hover:underline">DL Back</a>
-        <a href={a.ssnFront} target="_blank" rel="noreferrer" className="text-[#7a2530] hover:underline">SSN Front</a>
-        <a href={a.ssnBack} target="_blank" rel="noreferrer" className="text-[#7a2530] hover:underline">SSN Back</a>
-        {a.proofOfIncomePath && <a href={a.proofOfIncomePath} target="_blank" rel="noreferrer" className="text-[#7a2530] hover:underline">Proof of Income</a>}
-      </div>
+const ApplicantBlock = ({ i, a }) => (
+  <div className="border rounded p-3 bg-white">
+    <p className="font-bold text-gray-800">Applicant {i}: {a.firstName} {a.lastName}</p>
+    <div className="grid grid-cols-2 md:grid-cols-3 gap-2 mt-2 text-xs">
+      <p><b>SSN:</b> {a.ssn}</p>
+      <p><b>DOB:</b> {a.dob}</p>
+      <p><b>Email:</b> {a.email}</p>
+      <p><b>Phone:</b> {a.phone}</p>
+      <p><b>Current Address:</b> {a.currentAddress}</p>
+      <p><b>Property Address:</b> {a.propertyAddress}</p>
+      <p><b>Move-In:</b> {a.moveInDate}</p>
+      <p><b>Move-Out:</b> {a.moveOutDate}</p>
+      <p><b>Employed:</b> {a.employed}</p>
+      <p><b>Employer:</b> {a.employerName}</p>
+      <p><b>Occupation:</b> {a.occupation}</p>
+      <p><b>Monthly Income:</b> ${a.monthlyIncome}</p>
+      <p><b>Annual Gross:</b> ${a.annualGrossIncome}</p>
+      <p><b>Pets:</b> {a.hasPets}{a.howManyPets && ` (${a.howManyPets})`}</p>
+      <p><b>Smokes:</b> {a.smokes}</p>
+      <p><b>Rent Payment:</b> {a.rentPaymentMethod}</p>
     </div>
-  );
-};
+    <div className="flex flex-wrap gap-3 mt-2 text-xs">
+      <a href={a.dlFront} target="_blank" rel="noreferrer" className="text-[#7a2530] hover:underline">DL Front</a>
+      <a href={a.dlBack} target="_blank" rel="noreferrer" className="text-[#7a2530] hover:underline">DL Back</a>
+      <a href={a.ssnFront} target="_blank" rel="noreferrer" className="text-[#7a2530] hover:underline">SSN Front</a>
+      <a href={a.ssnBack} target="_blank" rel="noreferrer" className="text-[#7a2530] hover:underline">SSN Back</a>
+      {a.proofOfIncomePath && <a href={a.proofOfIncomePath} target="_blank" rel="noreferrer" className="text-[#7a2530] hover:underline">Proof of Income</a>}
+    </div>
+  </div>
+);
 
 export default function AdminRentals() {
   const [rows, setRows] = useState([]);
@@ -49,7 +54,6 @@ export default function AdminRentals() {
     } catch (e) { console.error(e); }
     setLoading(false);
   };
-
   useEffect(() => { load(); }, []);
 
   const changeStatus = async (id, status) => {
@@ -101,8 +105,8 @@ export default function AdminRentals() {
                     <td className="p-3 font-mono text-xs">{r.bookingRef}</td>
                     <td className="p-3">{r.listingTitle}</td>
                     <td className="p-3">
-                      <b>A1:</b> {r.applicant1?.employerName} — ${r.applicant1?.monthlyIncome}/mo
-                      {r.applicant2 && (<><br /><b>A2:</b> {r.applicant2.employerName} — ${r.applicant2.monthlyIncome}/mo</>)}
+                      {r.applicants?.[0] && (<><b>A1:</b> {r.applicants[0].firstName} {r.applicants[0].lastName}</>)}
+                      {r.applicants?.length > 1 && (<><br /><span className="text-xs text-gray-500">+{r.applicants.length - 1} more</span></>)}
                     </td>
                     <td className="p-3"><span className={`text-xs px-2 py-1 rounded capitalize ${statusColors[r.status]}`}>{r.status}</span></td>
                     <td className="p-3">
@@ -119,8 +123,9 @@ export default function AdminRentals() {
                   {openId === r._id && (
                     <tr key={r._id + "-details"} className="bg-gray-50 border-t">
                       <td colSpan={5} className="p-4 space-y-3 text-xs">
-                        <ApplicantBlock title="Applicant 1" a={r.applicant1} />
-                        {r.applicant2 && <ApplicantBlock title="Applicant 2" a={r.applicant2} />}
+                        {(r.applicants || []).map((a, i) => (
+                          <ApplicantBlock key={i} i={i + 1} a={a} />
+                        ))}
                       </td>
                     </tr>
                   )}

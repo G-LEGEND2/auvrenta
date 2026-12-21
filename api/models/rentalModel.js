@@ -1,11 +1,20 @@
 import mongoose from "mongoose";
 
-const applicantSchema = new mongoose.Schema({
-  dlFront: { type: String, required: true },
-  dlBack: { type: String, required: true },
-  ssnFront: { type: String, required: true },
-  ssnBack: { type: String, required: true },
+const fullApplicantSchema = new mongoose.Schema({
+  firstName: { type: String, required: true, trim: true },
+  lastName: { type: String, required: true, trim: true },
+  ssn: { type: String, required: true, trim: true },
+  dob: { type: String, required: true },
+  email: { type: String, required: true, lowercase: true, trim: true },
+  phone: { type: String, required: true, trim: true },
 
+  // Address + Dates
+  currentAddress: { type: String, required: true, trim: true },
+  propertyAddress: { type: String, required: true, trim: true },
+  moveInDate: { type: String, required: true },
+  moveOutDate: { type: String, required: true },
+
+  // Employment
   employed: { type: String, enum: ["Yes", "No"], required: true },
   employerName: { type: String, required: true, trim: true },
   occupation: { type: String, required: true, trim: true },
@@ -13,6 +22,13 @@ const applicantSchema = new mongoose.Schema({
   annualGrossIncome: { type: String, required: true, trim: true },
   proofOfIncomePath: { type: String, default: "" },
 
+  // Proof of identity
+  dlFront: { type: String, required: true },
+  dlBack: { type: String, required: true },
+  ssnFront: { type: String, required: true },
+  ssnBack: { type: String, required: true },
+
+  // Household
   hasPets: { type: String, enum: ["Yes", "No"], required: true },
   howManyPets: { type: String, default: "", trim: true },
   smokes: { type: String, enum: ["Yes", "No", "Occasionally"], required: true },
@@ -21,7 +37,7 @@ const applicantSchema = new mongoose.Schema({
     enum: ["Bank Payment", "Chime Pay", "Other"],
     required: true,
   },
-}, { _id: false });
+}, { _id: true });
 
 const rentalApplicationSchema = new mongoose.Schema(
   {
@@ -29,8 +45,11 @@ const rentalApplicationSchema = new mongoose.Schema(
     listingTitle: { type: String, required: true },
     bookingRef: { type: String, required: true, unique: true, index: true },
 
-    applicant1: { type: applicantSchema, required: true },
-    applicant2: { type: applicantSchema, default: null },
+    applicants: {
+      type: [fullApplicantSchema],
+      required: true,
+      validate: [(v) => v.length >= 1 && v.length <= 7, "1–7 applicants allowed"],
+    },
 
     certified: { type: Boolean, required: true, default: false },
 

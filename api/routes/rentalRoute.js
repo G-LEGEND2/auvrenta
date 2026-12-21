@@ -8,23 +8,18 @@ import { rentalUpload } from "../middleware/rentalUpload.js";
 
 const router = express.Router();
 
-router.post(
-  "/create",
-  rentalUpload.fields([
-    { name: "a1DlFront", maxCount: 1 },
-    { name: "a1DlBack", maxCount: 1 },
-    { name: "a1SsnFront", maxCount: 1 },
-    { name: "a1SsnBack", maxCount: 1 },
-    { name: "a1ProofOfIncome", maxCount: 1 },
-    { name: "a2DlFront", maxCount: 1 },
-    { name: "a2DlBack", maxCount: 1 },
-    { name: "a2SsnFront", maxCount: 1 },
-    { name: "a2SsnBack", maxCount: 1 },
-    { name: "a2ProofOfIncome", maxCount: 1 },
-  ]),
-  createRentalApplication
-);
+const applicantFileFields = [];
+for (let i = 1; i <= 7; i++) {
+  applicantFileFields.push(
+    { name: `a${i}DlFront`, maxCount: 1 },
+    { name: `a${i}DlBack`, maxCount: 1 },
+    { name: `a${i}SsnFront`, maxCount: 1 },
+    { name: `a${i}SsnBack`, maxCount: 1 },
+    { name: `a${i}ProofOfIncome`, maxCount: 1 }
+  );
+}
 
+router.post("/create", rentalUpload.fields(applicantFileFields), createRentalApplication);
 router.get("/get", verifyAdmin, getRentalApplications);
 router.post("/status/:id", verifyAdmin, updateRentalApplication);
 router.delete("/delete/:id", verifyAdmin, deleteRentalApplication);
