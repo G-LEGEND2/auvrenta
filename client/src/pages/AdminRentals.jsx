@@ -99,13 +99,35 @@ export default function AdminRentals() {
                           <p><b>Smokes:</b> {r.smokes}</p>
                           <p><b>Rent Payment:</b> {r.rentPaymentMethod}</p>
                         </div>
-                        <div className="grid grid-cols-2 md:grid-cols-3 gap-2 mt-3">
-                          <a href={r.dlFront} target="_blank" rel="noreferrer" className="text-[#7a2530] hover:underline">Driver License Front</a>
-                          <a href={r.dlBack} target="_blank" rel="noreferrer" className="text-[#7a2530] hover:underline">Driver License Back</a>
-                          <a href={r.ssnFront} target="_blank" rel="noreferrer" className="text-[#7a2530] hover:underline">SSN Card Front</a>
-                          <a href={r.ssnBack} target="_blank" rel="noreferrer" className="text-[#7a2530] hover:underline">SSN Card Back</a>
-                          {r.proofOfIncomePath && <a href={r.proofOfIncomePath} target="_blank" rel="noreferrer" className="text-[#7a2530] hover:underline">Proof of Income</a>}
+
+                        <div>
+                          <p className="font-bold text-gray-700 mt-3">Applicant 1 Docs</p>
+                          <div className="grid grid-cols-2 md:grid-cols-3 gap-2 mt-1">
+                            <a href={r.a1DlFront} target="_blank" rel="noreferrer" className="text-[#7a2530] hover:underline">DL Front</a>
+                            <a href={r.a1DlBack} target="_blank" rel="noreferrer" className="text-[#7a2530] hover:underline">DL Back</a>
+                            <a href={r.a1SsnFront} target="_blank" rel="noreferrer" className="text-[#7a2530] hover:underline">SSN Front</a>
+                            <a href={r.a1SsnBack} target="_blank" rel="noreferrer" className="text-[#7a2530] hover:underline">SSN Back</a>
+                          </div>
                         </div>
+
+                        {(r.a2DlFront || r.a2DlBack || r.a2SsnFront || r.a2SsnBack) && (
+                          <div>
+                            <p className="font-bold text-gray-700 mt-3">Applicant 2 Docs</p>
+                            <div className="grid grid-cols-2 md:grid-cols-3 gap-2 mt-1">
+                              {r.a2DlFront && <a href={r.a2DlFront} target="_blank" rel="noreferrer" className="text-[#7a2530] hover:underline">DL Front</a>}
+                              {r.a2DlBack && <a href={r.a2DlBack} target="_blank" rel="noreferrer" className="text-[#7a2530] hover:underline">DL Back</a>}
+                              {r.a2SsnFront && <a href={r.a2SsnFront} target="_blank" rel="noreferrer" className="text-[#7a2530] hover:underline">SSN Front</a>}
+                              {r.a2SsnBack && <a href={r.a2SsnBack} target="_blank" rel="noreferrer" className="text-[#7a2530] hover:underline">SSN Back</a>}
+                            </div>
+                          </div>
+                        )}
+
+                        {r.proofOfIncomePath && (
+                          <div>
+                            <p className="font-bold text-gray-700 mt-3">Proof of Income</p>
+                            <a href={r.proofOfIncomePath} target="_blank" rel="noreferrer" className="text-[#7a2530] hover:underline">View Proof</a>
+                          </div>
+                        )}
                       </td>
                     </tr>
                   )}

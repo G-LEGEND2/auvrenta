@@ -11,10 +11,14 @@ const router = express.Router();
 router.post(
   "/create",
   rentalUpload.fields([
-    { name: "dlFront", maxCount: 1 },
-    { name: "dlBack", maxCount: 1 },
-    { name: "ssnFront", maxCount: 1 },
-    { name: "ssnBack", maxCount: 1 },
+    { name: "a1DlFront", maxCount: 1 },
+    { name: "a1DlBack", maxCount: 1 },
+    { name: "a1SsnFront", maxCount: 1 },
+    { name: "a1SsnBack", maxCount: 1 },
+    { name: "a2DlFront", maxCount: 1 },
+    { name: "a2DlBack", maxCount: 1 },
+    { name: "a2SsnFront", maxCount: 1 },
+    { name: "a2SsnBack", maxCount: 1 },
     { name: "proofOfIncome", maxCount: 1 },
   ]),
   createRentalApplication

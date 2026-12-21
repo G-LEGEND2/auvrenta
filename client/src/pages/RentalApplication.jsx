@@ -11,13 +11,15 @@ export default function RentalApplication() {
     rentPaymentMethod: "", certified: false,
   });
   const [files, setFiles] = useState({
-    dlFront: null, dlBack: null, ssnFront: null, ssnBack: null,
+    a1DlFront: null, a1DlBack: null, a1SsnFront: null, a1SsnBack: null,
+    a2DlFront: null, a2DlBack: null, a2SsnFront: null, a2SsnBack: null,
     proofOfIncome: null,
   });
   const [err, setErr] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
   const [refCode, setRefCode] = useState("");
+  const [showApplicant2, setShowApplicant2] = useState(false);
 
   useEffect(() => {
     fetch(`/api/listing/get/${id}`).then((r) => r.json()).then(setListing).catch(() => {});
@@ -30,14 +32,16 @@ export default function RentalApplication() {
     e.preventDefault();
     setErr("");
     if (!form.certified) return setErr("Please tick the certification.");
-    const requiredFiles = [
-      ["dlFront", "Driver License Front"],
-      ["dlBack", "Driver License Back"],
-      ["ssnFront", "SSN Card Front"],
-      ["ssnBack", "SSN Card Back"],
-    ];
-    for (const [key, label] of requiredFiles) {
-      if (!files[key]) return setErr(`Please upload ${label}.`);
+
+    const a1 = ["a1DlFront", "a1DlBack", "a1SsnFront", "a1SsnBack"];
+    for (const key of a1) {
+      if (!files[key]) return setErr("Please upload all Applicant 1 documents.");
+    }
+
+    const a2 = ["a2DlFront", "a2DlBack", "a2SsnFront", "a2SsnBack"];
+    const a2Provided = a2.filter((k) => files[k]);
+    if (showApplicant2 && a2Provided.length > 0 && a2Provided.length < 4) {
+      return setErr("Applicant 2 – please upload all 4 documents or leave all empty.");
     }
 
     setSubmitting(true);
@@ -76,9 +80,11 @@ export default function RentalApplication() {
     );
   }
 
-  const UploadField = ({ field, label, hint }) => (
+  const UploadField = ({ field, label, hint, optional }) => (
     <div>
-      <label className="block text-sm font-semibold text-gray-700 mb-1">{label} *</label>
+      <label className="block text-sm font-semibold text-gray-700 mb-1">
+        {label} {optional ? <span className="text-gray-400">(optional)</span> : "*"}
+      </label>
       <div className="border-2 border-dashed border-gray-300 rounded p-4 text-center">
         <p className="text-sm text-gray-500">Upload or drag files here</p>
         <input type="file" accept="image/*,application/pdf" onChange={onFile(field)} className="mt-2 text-sm text-gray-700 w-full" />
@@ -100,13 +106,29 @@ export default function RentalApplication() {
         <form onSubmit={submit} className="space-y-8">
 
           <section>
-            <h2 className="text-xl font-bold text-gray-900 mb-3">Proof of Identity</h2>
+            <h2 className="text-xl font-bold text-gray-900 mb-3">Applicant 1 – Proof of Identity</h2>
             <div className="space-y-4">
-              <UploadField field="dlFront" label="Driver License - Front" hint="Please upload a clear front photo of your driver's license with all angles showing." />
-              <UploadField field="dlBack" label="Driver License - Back" hint="Please upload a clear back photo of your driver's license with all angles showing." />
-              <UploadField field="ssnFront" label="SSN Card - Front" hint="Please upload a clear front photo of your SSN Card with all angles showing." />
-              <UploadField field="ssnBack" label="SSN Card - Back" hint="Please upload a clear back photo of your SSN Card with all angles showing." />
+              <UploadField field="a1DlFront" label="Driver License - Front" hint="Clear front photo of your driver's license with all angles showing." />
+              <UploadField field="a1DlBack" label="Driver License - Back" hint="Clear back photo of your driver's license with all angles showing." />
+              <UploadField field="a1SsnFront" label="SSN Card - Front" hint="Clear front photo of your SSN Card with all angles showing." />
+              <UploadField field="a1SsnBack" label="SSN Card - Back" hint="Clear back photo of your SSN Card with all angles showing." />
             </div>
+          </section>
+
+          <section>
+            <label className="flex items-center gap-3 cursor-pointer">
+              <input type="checkbox" checked={showApplicant2} onChange={(e) => setShowApplicant2(e.target.checked)} className="w-4 h-4 accent-[#7a2530]" />
+              <span className="text-base font-bold text-gray-900">Add a second applicant (optional)</span>
+            </label>
+            {showApplicant2 && (
+              <div className="mt-4 space-y-4">
+                <h2 className="text-xl font-bold text-gray-900">Applicant 2 – Proof of Identity</h2>
+                <UploadField field="a2DlFront" label="Driver License - Front" optional hint="Clear front photo of applicant 2 driver's license." />
+                <UploadField field="a2DlBack" label="Driver License - Back" optional hint="Clear back photo of applicant 2 driver's license." />
+                <UploadField field="a2SsnFront" label="SSN Card - Front" optional hint="Clear front photo of applicant 2 SSN Card." />
+                <UploadField field="a2SsnBack" label="SSN Card - Back" optional hint="Clear back photo of applicant 2 SSN Card." />
+              </div>
+            )}
           </section>
 
           <section>
@@ -124,7 +146,7 @@ export default function RentalApplication() {
                 <div><label className="block text-sm font-semibold text-gray-700 mb-1">Monthly Income *</label><input name="monthlyIncome" required value={form.monthlyIncome} onChange={onChange} className="w-full border rounded px-3 py-2" /></div>
                 <div><label className="block text-sm font-semibold text-gray-700 mb-1">Annual Gross Income *</label><input name="annualGrossIncome" required value={form.annualGrossIncome} onChange={onChange} className="w-full border rounded px-3 py-2" /></div>
               </div>
-              <UploadField field="proofOfIncome" label="Proof of Income - Paystub, W-2 or Bank Statement" />
+              <UploadField field="proofOfIncome" label="Proof of Income – Paystub, W-2 or Bank Statement" optional />
             </div>
           </section>
 

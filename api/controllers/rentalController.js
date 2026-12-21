@@ -25,10 +25,19 @@ export const createRentalApplication = async (req, res, next) => {
     if (certified !== "true" && certified !== true)
       return next(errorHandler(400, "Certification required"));
 
-    const required = ["dlFront", "dlBack", "ssnFront", "ssnBack"];
-    for (const field of required) {
+    // Applicant 1 — all 4 required
+    const a1 = ["a1DlFront", "a1DlBack", "a1SsnFront", "a1SsnBack"];
+    for (const field of a1) {
       if (!req.files?.[field]?.[0])
-        return next(errorHandler(400, `${field} file required`));
+        return next(errorHandler(400, `Applicant 1 – ${field} file required`));
+    }
+
+    // Applicant 2 — either all 4 or none
+    const a2 = ["a2DlFront", "a2DlBack", "a2SsnFront", "a2SsnBack"];
+    const a2Provided = a2.filter((f) => req.files?.[f]?.[0]);
+    if (a2Provided.length > 0 && a2Provided.length < 4) {
+      return next(errorHandler(400,
+        "Applicant 2 – please upload all 4 documents (DL front/back + SSN front/back) or leave all empty"));
     }
 
     const listing = await Listing.findById(listingId);
@@ -38,10 +47,14 @@ export const createRentalApplication = async (req, res, next) => {
       listing: listing._id,
       listingTitle: listing.title,
       bookingRef: makeRef(),
-      dlFront: `/uploads/rentals/${req.files.dlFront[0].filename}`,
-      dlBack: `/uploads/rentals/${req.files.dlBack[0].filename}`,
-      ssnFront: `/uploads/rentals/${req.files.ssnFront[0].filename}`,
-      ssnBack: `/uploads/rentals/${req.files.ssnBack[0].filename}`,
+      a1DlFront: `/uploads/rentals/${req.files.a1DlFront[0].filename}`,
+      a1DlBack: `/uploads/rentals/${req.files.a1DlBack[0].filename}`,
+      a1SsnFront: `/uploads/rentals/${req.files.a1SsnFront[0].filename}`,
+      a1SsnBack: `/uploads/rentals/${req.files.a1SsnBack[0].filename}`,
+      a2DlFront: req.files?.a2DlFront?.[0] ? `/uploads/rentals/${req.files.a2DlFront[0].filename}` : "",
+      a2DlBack: req.files?.a2DlBack?.[0] ? `/uploads/rentals/${req.files.a2DlBack[0].filename}` : "",
+      a2SsnFront: req.files?.a2SsnFront?.[0] ? `/uploads/rentals/${req.files.a2SsnFront[0].filename}` : "",
+      a2SsnBack: req.files?.a2SsnBack?.[0] ? `/uploads/rentals/${req.files.a2SsnBack[0].filename}` : "",
       employed, employerName, occupation,
       monthlyIncome, annualGrossIncome,
       proofOfIncomePath: req.files?.proofOfIncome?.[0]
