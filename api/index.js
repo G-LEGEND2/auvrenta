@@ -8,6 +8,7 @@ import listingRouter from "./routes/listingRoute.js";
 import uploadRouter from "./routes/uploadRoute.js";
 import viewingRouter from "./routes/viewingRoute.js";
 import careerRouter from "./routes/careerRoute.js";
+import rentalRouter from "./routes/rentalRoute.js";
 
 dotenv.config();
 
@@ -40,6 +41,7 @@ app.use("/api/listing", listingRouter);
 app.use("/api/upload", uploadRouter);
 app.use("/api/viewing", viewingRouter);
 app.use("/api/career", careerRouter);
+app.use("/api/rental", rentalRouter);
 
 app.use(express.static(path.join(__dirname, "/client/dist")));
 

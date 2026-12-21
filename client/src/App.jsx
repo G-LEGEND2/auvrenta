@@ -17,6 +17,8 @@ import SelfViewingSuccess from "./pages/SelfViewingSuccess.jsx";
 import AdminViewings from "./pages/AdminViewings.jsx";
 import Career from "./pages/Career.jsx";
 import AdminCareer from "./pages/AdminCareer.jsx";
+import RentalApplication from "./pages/RentalApplication.jsx";
+import AdminRentals from "./pages/AdminRentals.jsx";
 
 export default function App() {
   return (
@@ -41,6 +43,8 @@ export default function App() {
           <Route path="/self-viewing/form/:id" element={<SelfViewingForm />} />
           <Route path="/self-viewing/success/:ref" element={<SelfViewingSuccess />} />
           <Route path="/career" element={<Career />} />
+          <Route path="/rental-application/:id" element={<RentalApplication />} />
+          <Route path="/admin/rentals" element={<AdminRoute><AdminRentals /></AdminRoute>} />
           <Route path="/admin/career" element={<AdminRoute><AdminCareer /></AdminRoute>} />
         </Routes>
       </main>

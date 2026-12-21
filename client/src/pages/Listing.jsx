@@ -140,7 +140,7 @@ export default function Listing() {
                 <FaEnvelope /> Email Agent
               </a>
 
-              <Link to={`/self-viewing/terms/${listing._id}`} className="w-full flex items-center justify-center gap-2 border-2 border-[#7a2530] bg-[#7a2530] text-white hover:bg-[#5e1c25] py-3 rounded-lg font-semibold transition mt-2"><FaCheckCircle /> Submit Self-View</Link>
+              <Link to={`/self-viewing/terms/${listing._id}`} className="w-full flex items-center justify-center gap-2 border-2 border-[#7a2530] bg-[#7a2530] text-white hover:bg-[#5e1c25] py-3 rounded-lg font-semibold transition mt-2"><FaCheckCircle /> Submit Self-View</Link>\n              <Link to={`/rental-application/${listing._id}`} className="w-full flex items-center justify-center gap-2 border-2 border-[#7a2530] text-[#7a2530] hover:bg-[#7a2530] hover:text-white py-3 rounded-lg font-semibold transition"><FaCheckCircle /> Rental Application</Link>
 
               {listing.videoUrl && (
                 <a href={listing.videoUrl} target="_blank" rel="noreferrer" className="w-full flex items-center justify-center gap-2 bg-gray-800 hover:bg-gray-900 text-white py-3 rounded-lg font-semibold transition mt-2">
